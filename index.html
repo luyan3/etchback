@@ -7,7 +7,7 @@
   <title>Etchback — Waveguide splitter</title>
   <link rel="icon" href="assets/fork.svg">
   <link rel="stylesheet" href="style.css">
-  <script src="data/run.js" defer></script>
+  <script src="data/film.js" defer></script>
   <script src="plots.js" defer></script>
   <script src="time/yee.js" defer></script>
   <script src="time/ports.js" defer></script>
@@ -37,7 +37,11 @@
     <button id="language" type="button">中文</button>
   </nav>
 </header>
-<main>
+<div id="loading" role="status">
+  <p>Loading the splitter fields…　正在读取分束器光场…</p>
+  <a href="https://github.com/luyan3/etchback/archive/refs/heads/main.zip">Download for offline use · 下载离线版</a>
+</div>
+<main hidden>
   <section class="instrument" aria-label="Etchback">
     <section class="plate">
       <div class="modes" role="group" aria-label="View">

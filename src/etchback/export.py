@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import csv
+import gzip
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -161,6 +162,25 @@ def _probe(solver, frame):
     return rows, float(max(errors))
 
 
+def _pack(data):
+    """Pack the existing 8-bit display planes losslessly, channel by channel."""
+    packed = bytearray()
+    for key in ("density", "real", "imag", "gradient"):
+        width = data["meta"]["nx" if key in ("real", "imag") else "width"]
+        previous = 0
+        for frame in data["frames"]:
+            codes = np.frombuffer(base64.b64decode(frame.pop(key)), dtype=np.uint8)
+            rows = codes.reshape(-1, width)
+            if not np.array_equal(rows, rows[::-1]):
+                raise ValueError("Symmetric replay requires mirror-symmetric display planes")
+            half = rows[: (len(rows) + 1) // 2]
+            packed.extend((half - previous).tobytes())
+            previous = half
+    data["images"] = base64.b64encode(gzip.compress(packed, mtime=0)).decode("ascii")
+    payload = json.dumps(data, separators=(",", ":"), allow_nan=False)
+    return "window.ETCHBACK=" + payload + ";\n"
+
+
 def _run(folder, archive, callback):
     solver = Splitter()
     frames, filtered = optimize(solver, callback=callback)
@@ -177,8 +197,7 @@ def _run(folder, archive, callback):
     (folder / "checks.json").write_text(
         json.dumps(checks, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
-    payload = json.dumps(data, separators=(",", ":"), allow_nan=False)
-    (folder / "run.js").write_text("window.ETCHBACK=" + payload + ";\n", encoding="utf-8")
+    (folder / "film.js").write_text(_pack(data), encoding="utf-8")
     if archive:
         np.savez_compressed(
             folder / "fields.npz",

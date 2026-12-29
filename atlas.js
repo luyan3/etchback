@@ -1,8 +1,34 @@
-(() => {
+// Reconstruct the 8-bit display arrays. Mirror rows only after integrating
+// the changes over time. Uint8 arithmetic wraps in the same way as NumPy.
+async function unpackAtlas({images, meta, frames}) {
+  const bytes = Uint8Array.from(atob(images), c => c.charCodeAt(0));
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const deltas = new Uint8Array(await new Response(stream).arrayBuffer());
+  let offset = 0;
+  for (const key of ['density', 'real', 'imag', 'gradient']) {
+    const field = key === 'real' || key === 'imag';
+    const w = field ? meta.nx : meta.width;
+    const h = field ? meta.ny : meta.height;
+    const size = w * Math.ceil(h / 2);
+    const half = new Uint8Array(size);
+    for (const frame of frames) {
+      for (let i = 0; i < size; i++) half[i] += deltas[offset++];
+      const plane = frame[key] = new Uint8Array(w * h);
+      plane.set(half);
+      for (let i = 0; i < Math.floor(h / 2); i++)
+        plane.set(half.subarray(i * w, (i + 1) * w), (h - 1 - i) * w);
+    }
+  }
+  if (offset !== deltas.length) throw new Error("Unexpected field payload length");
+}
+
+(async () => {
   'use strict';
   const $ = id => document.getElementById(id);
   const all = selector => [...document.querySelectorAll(selector)];
   const data = window.ETCHBACK;
+  await unpackAtlas(data);
+  document.querySelector("main").hidden = false;
   const {frames, edits, checks, meta} = data;
   const last = frames.length - 1;
   const requested = new URLSearchParams(location.search).get('lang');
@@ -252,4 +278,12 @@
     refresh(); plates.film(); plates.spectrum();
   });
   language();
-})();
+  $('loading').hidden = true;
+  if (location.hash === '#wavecut' || location.hash === '#verification')
+    $(location.hash.slice(1)).scrollIntoView();
+})().catch(error => {
+  document.querySelector('main').hidden = true;
+  document.querySelector('#loading p').textContent =
+    'Could not load the fields. Reload in a recent browser.　无法读取光场，请用新版浏览器刷新重试。';
+  console.error(error);
+});

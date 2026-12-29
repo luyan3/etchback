@@ -30,7 +30,7 @@ python -m etchback --out runs/local --archive
 
 The CLI uses one BLAS thread. On the development CPU the full run took about 15 seconds, including the 16 nm grid checks and all pixel tests. Choose a fresh output directory. Drop `--archive` to omit the full-precision field arrays. The checked-in data used Python 3.12.10, NumPy 2.6.0, SciPy 1.18.1 and threadpoolctl 3.8.0. Different numerical libraries can change line-search decisions and thresholded pixels.
 
-Open `index.html` directly for the shipped replay. No build, network connection or background service is needed. To inspect a new run offline, copy `index.html`, `style.css`, `plots.js`, `atlas.js`, `time/` and `assets/` into a fresh folder and put your output directory beside them under the name `data/`.
+Open `index.html` directly in a recent browser with native gzip decompression (`DecompressionStream`). No build, network connection or background service is needed. To inspect a new run offline, copy `index.html`, `style.css`, `plots.js`, `atlas.js`, `time/` and `assets/` into a fresh folder and put your output directory beside them under the name `data/`.
 
 ### Solve one mask
 
@@ -92,7 +92,7 @@ At 160 steps per cycle the largest absolute transmission difference between solv
 | [edits.csv](data/edits.csv) | Exact and linear changes for 1,024 independent mirror-preserving edits, in fractions of incident power |
 | [spectrum.csv](data/spectrum.csv) | Mode transmission and reflection for both masks across wavelengths and grid sizes |
 | [checks.json](data/checks.json) | Derivative, reciprocal excitation, straight guide, absorber, threshold and wavelength checks |
-| [run.js](data/run.js) | Offline display data. Complex fields, densities and sensitivities use 8-bit display copies. Numerical metrics retain solver precision. |
+| [film.js](data/film.js) | Numerical metrics retain solver precision. The 8-bit display planes store the top half and centre row of each symmetric image, with frame differences compressed using gzip. |
 | `fields.npz` | Optional local archive containing full-precision `field`, `density` and `gradient` by frame, plus the final pre-threshold `filtered` array |
 
 The [method note](docs/method.md) derives the mode normalization, discrete adjoint and finite pixel updates. The [tests](tests/test_physics.py) exercise the adjoint in both propagation directions and through the mirror, filter and projection.

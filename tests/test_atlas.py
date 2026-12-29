@@ -1,5 +1,6 @@
 import base64
 import csv
+import gzip
 import json
 from pathlib import Path
 
@@ -19,7 +20,7 @@ def test_archive_rejects_existing_directory(tmp_path):
 
 
 def test_atlas_matches_tabular_data_and_geometry():
-    script = (DATA / "run.js").read_text(encoding="utf-8")
+    script = (DATA / "film.js").read_text(encoding="utf-8")
     data = json.loads(script.removeprefix("window.ETCHBACK=").strip().removesuffix(";"))
     with (DATA / "history.csv").open(newline="") as stream:
         rows = list(csv.DictReader(stream))
@@ -30,13 +31,21 @@ def test_atlas_matches_tabular_data_and_geometry():
     assert data["checks"]["gradient"]["relativeError"] < 1e-6
     for row, frame in zip(rows, data["frames"]):
         assert float(row["T"]) == frame["T"]
-        assert len(base64.b64decode(frame["density"])) == 32 * 63
-        assert len(base64.b64decode(frame["gradient"])) == 32 * 63
-        for key in ("real", "imag"):
-            assert len(base64.b64decode(frame[key])) == data["meta"]["nx"] * data["meta"]["ny"]
+    raw = np.frombuffer(gzip.decompress(base64.b64decode(data["images"])), dtype=np.uint8)
+    offset = 0
+    maps = {}
+    for key in ("density", "real", "imag", "gradient"):
+        h, w = (71, 114) if key in ("real", "imag") else (63, 32)
+        end = offset + 82 * ((h + 1) // 2) * w
+        delta = raw[offset:end].reshape(82, -1, w)
+        top = np.cumsum(delta, axis=0, dtype=np.uint8)
+        maps[key] = np.concatenate((top, top[:, -2::-1]), axis=1)
+        assert maps[key].shape == (82, h, w)
+        offset = end
+    assert offset == len(raw)
     mask = np.loadtxt(DATA / "mask.csv", delimiter=",")
-    pixels = np.frombuffer(base64.b64decode(data["frames"][-1]["density"]), dtype=np.uint8)
-    np.testing.assert_array_equal(pixels.reshape(mask.shape) / 255, mask)
+    np.testing.assert_array_equal(maps["density"][0] / 255, seed_mask())
+    np.testing.assert_array_equal(maps["density"][-1] / 255, mask)
 
 
 @pytest.mark.parametrize("refine", [1, 2])

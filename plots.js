@@ -14,9 +14,6 @@ function makePlates({meta: m, frames, edits, checks}, text) {
   const picture = source.createImageData(nx, ny);
   const density = guide.slice();
   const last = frames.length - 1;
-  for (const frame of frames) {
-    for (const key of ['density', 'real', 'imag', 'gradient']) frame[key] = decode(frame[key]);
-  }
   const maxEdit = Math.max(...edits.map(e => Math.abs(e.delta_T)));
 
   function sheet(id) {

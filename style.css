@@ -14,6 +14,8 @@
 }
 * { box-sizing: border-box }
 body { width: min(1210px, 92%); margin: 0 auto }
+#loading { border-top: 1px solid var(--muted); padding: 2rem 0 }
+#loading a { font-size: .9rem; color: var(--blue) }
 button, a, summary { cursor: pointer; color: inherit; touch-action: manipulation }
 button { border: none; padding: 0; background: transparent; font: inherit }
 a { text-decoration-thickness: 1px; text-underline-offset: .22em }
