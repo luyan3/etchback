@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Replay an adjoint inverse design of a silicon photonic splitter. Inspect the simulated fields, test mirrored pixel edits and check the result on a finer grid.">
+  <title>Etchback — Waveguide splitter</title>
+  <link rel="icon" href="assets/fork.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="data/run.js" defer></script>
+  <script src="plots.js" defer></script>
+  <script src="time/yee.js" defer></script>
+  <script src="time/ports.js" defer></script>
+  <script src="time/bench.js" defer></script>
+  <script src="atlas.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>
+    <svg class="brand" viewBox="0 0 275 48" aria-label="Etchback" role="img">
+      <g fill="none" stroke="currentColor" stroke-width="6.2" stroke-linejoin="round">
+        <path d="M31 36C25 46 6 44 6 29C6 10 31 11 31 27H7"/>
+        <path d="M44 5V32Q44 42 56 41M36 16H56"/>
+        <path d="M86 21C79 10 61 16 61 29S79 47 86 36"/>
+        <path d="M96 3V43M96 29C96 12 119 11 119 28V43"/>
+        <path d="M131 3V29A13 13 0 1 0 131 28"/>
+        <path d="M190 43V29A13 13 0 1 0 190 30"/>
+        <path d="M222 21C215 10 197 16 197 29S215 47 222 36"/>
+        <path d="M233 3V43M233 29H240C250 29 249 15 260 15H269M240 29C250 29 249 41 260 41H269"/>
+      </g>
+    </svg>
+    <span data-en="Adjoint design of a 1 × 2 splitter" data-zh="1 × 2 分束器的伴随设计"></span>
+  </h1>
+  <nav>
+    <a href="#wavecut" data-en="Checks" data-zh="复核"></a>
+    <a href="https://github.com/luyan3/etchback">GitHub</a>
+    <button id="language" type="button">中文</button>
+  </nav>
+</header>
+<main>
+  <section class="instrument" aria-label="Etchback">
+    <section class="plate">
+      <div class="modes" role="group" aria-label="View">
+        <button data-mode="field" aria-pressed="true" data-en="Field" data-zh="电场"></button>
+        <button data-mode="power" data-en="Intensity" data-zh="光强"></button>
+        <button data-mode="mask" data-en="Mask" data-zh="掩膜"></button>
+        <button data-mode="gradient" data-en="Sensitivity" data-zh="灵敏度"></button>
+        <button data-mode="probe" data-en="Pixel test" data-zh="改一个像素"></button>
+      </div>
+      <figure id="fieldPlate">
+        <canvas id="diagram" role="img"></canvas>
+        <output id="cursor" hidden></output>
+        <input id="cut" type="range" min="6" max="94" value="45" aria-label="Comparison" hidden>
+      </figure>
+      <div class="tools">
+        <div id="normalTools">
+          <button id="oscillate" aria-pressed="false">
+            <svg viewBox="0 0 22 18" width="22" height="18" aria-hidden="true"><path d="M1 9C5-12 16 30 21 9" stroke="currentColor" fill="none" stroke-width="2"/></svg>
+            <span data-en="Phase" data-zh="相位"></span>
+          </button>
+          <button id="edges" aria-pressed="true">
+            <svg viewBox="0 0 22 18" width="22" height="18" aria-hidden="true"><path d="M1 7H8V3H21M1 11H8V15H21M21 7H13V11H21" stroke="currentColor" fill="none" stroke-width="1.6"/></svg>
+            <span data-en="Outline" data-zh="轮廓"></span>
+          </button>
+          <button id="compare" aria-pressed="false">
+            <svg viewBox="0 0 22 18" width="22" height="18" aria-hidden="true"><path d="M11 0V18M8 3H2V15H8M14 3H20V15H14" stroke="currentColor" fill="none" stroke-width="1.6"/></svg>
+            <span data-en="Compare seed" data-zh="对比初始版图"></span>
+          </button>
+        </div>
+        <div id="probeTools" hidden>
+          <button id="best" data-en="Largest gain" data-zh="最大增益"></button>
+          <button id="worst" data-en="Largest loss" data-zh="最大损失"></button>
+          <button id="surprise" data-en="Sign reversal" data-zh="预测反向"></button>
+        </div>
+        <output id="legend"></output>
+      </div>
+    </section>
+
+    <aside>
+      <section id="readout">
+        <h2 id="stage"></h2>
+        <div class="meter"><output id="transmission"></output><small data-en="Even-mode transmission" data-zh="偶模透射率"></small></div>
+        <div class="trace">
+          <canvas id="history" role="img"></canvas>
+          <input id="traceRange" type="range" min="0" aria-label="Frame">
+        </div>
+        <dl>
+          <div><dt data-en="Reflected mode" data-zh="基模反射率"></dt><dd id="reflection"></dd></div>
+          <div><dt data-en="Change from seed" data-zh="相对初始版图"></dt><dd id="gain"></dd></div>
+        </dl>
+        <p id="caption"></p>
+      </section>
+      <section id="editReadout" hidden>
+        <h2 data-en="One mirrored edit" data-zh="一组镜像改动"></h2>
+        <div class="meter"><output id="delta"></output><small data-en="Change in transmission, percentage points" data-zh="透射率变化，单位为百分点"></small></div>
+        <strong id="selectedCell"></strong>
+        <dl>
+          <div><dt data-en="Linear estimate" data-zh="梯度线性预测"></dt><dd id="prediction"></dd></div>
+          <div><dt data-en="After edit" data-zh="改动后透射率"></dt><dd id="after"></dd></div>
+        </dl>
+        <p data-en="Pick a cell on either map. Its mirror changes with it. Each test starts from the same final mask. The exact result uses a low-rank update of the discrete wave equation." data-zh="点击任意一张图中的像素，它的镜像位置也会翻转。每次都从最终掩膜开始，改动互不累积。结果由离散波动方程的低秩更新计算。"></p>
+      </section>
+    </aside>
+
+    <section class="transport">
+      <div class="replay">
+        <button id="play"><svg width="21" height="22" viewBox="0 0 21 22" aria-hidden="true"><path d="M3 2L20 11L3 20Z"/></svg><span data-en="Replay" data-zh="重播"></span></button>
+        <div class="step">
+          <button id="prev" aria-label="Previous"><svg viewBox="0 0 16 18" width="16" height="18"><path d="M12 3L5 9L12 15" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          <output id="counter"></output>
+          <button id="next" aria-label="Next"><svg viewBox="0 0 16 18" width="16" height="18"><path d="M4 3L11 9L4 15" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        </div>
+      </div>
+      <div class="film">
+        <canvas id="film" aria-hidden="true"></canvas>
+        <div id="playhead"></div>
+        <input id="scrub" type="range" min="0" aria-label="Frame">
+      </div>
+    </section>
+  </section>
+
+  <section id="wavecut">
+    <div>
+      <h2 data-en="Check the same mask in time" data-zh="用时域法复算同一张掩膜"></h2>
+      <p data-en="Launch a guided wave at 1,550 nm. Wavecut evolves the field for 72 optical cycles on the same 32 nm grid. Compare the last 16 cycles with the frequency-domain solution above." data-zh="在同一张 32 nm 网格上注入 1550 nm 导模，用 Wavecut 推进 72 个光学周期。取最后 16 个周期的结果，与上方的频域解比较。"></p>
+      <div class="settings">
+        <label><span data-en="Geometry" data-zh="版图"></span>
+          <select id="sample">
+            <option value="seed" data-en="Initial Y" data-zh="初始 Y 形"></option>
+            <option value="final" selected data-en="Final mask" data-zh="最终掩膜"></option>
+            <option value="edit" id="edited"></option>
+            <option value="straight" data-en="Straight guide" data-zh="直波导"></option>
+          </select>
+        </label>
+        <label><span data-en="Steps per cycle" data-zh="每周期步数"></span>
+          <select id="steps"><option>80</option><option selected>160</option></select>
+        </label>
+        <button type="button" id="runTime"></button>
+      </div>
+      <dl aria-live="polite">
+        <div><dt data-en="Frequency domain" data-zh="频域透射率"></dt><dd id="stationary"></dd></div>
+        <div><dt data-en="Time domain" data-zh="时域透射率"></dt><dd id="transient"></dd></div>
+        <div><dt data-en="Absolute difference" data-zh="绝对差值"></dt><dd id="difference"></dd></div>
+      </dl>
+      <p class="guide"><span data-en="To check a pixel, select it in Pixel test, then choose Edited here." data-zh="在上方“改一个像素”里点选位置，再把这里的版图切到“改动后”。"></span>
+      <a href="https://github.com/luyan3/etchback/tree/main/time" data-en="Solver code" data-zh="求解器代码"></a></p>
+    </div>
+    <div>
+      <canvas id="yee" width="640" height="420" role="img"></canvas>
+      <progress id="elapsed" value="0" max="72"></progress>
+      <div class="clock"><span id="phaseNote"></span><output id="period"></output></div>
+    </div>
+  </section>
+  <section id="verification">
+    <div class="measure">
+      <h2 data-en="Mesh refinement across the spectrum" data-zh="细化网格后的透射谱"></h2>
+      <p data-en="Only 1,550 nm entered the optimization. Each line uses a fixed binary mask sampled every 5 nm. The open circles repeat three wavelengths at half the grid spacing." data-zh="优化只用到 1550 nm。两条曲线分别对应初始和最终二值掩膜，每隔 5 nm 求解一次。空心圆是网格间距减半后的三组复算结果。"></p>
+      <canvas id="spectrum" role="img"></canvas>
+      <a href="data/spectrum.csv" download data-en="Download the spectrum (CSV)" data-zh="下载光谱数据（CSV）"></a>
+    </div>
+    <div class="notes">
+      <h2 data-en="What the model resolves" data-zh="模型范围"></h2>
+      <p data-en="A 2D scalar Helmholtz model sends a guided mode into a symmetric junction. Transmission measures its overlap with the forward even mode of the two output guides. The two arms share that power equally by symmetry." data-zh="二维标量亥姆霍兹模型从左侧注入基模，测量右侧两根波导中向前传播的偶模功率。结构具有镜像对称性，两臂平分这部分功率。"></p>
+      <p data-en="The effective indices are fixed at 2.80 and 1.44. The model omits vertical confinement, dispersion and fabrication errors. This is a simulation of a simplified cross-section." data-zh="芯层与包层的等效折射率固定为 2.80 和 1.44。计算简化了截面，未考虑垂直方向约束、材料色散和加工误差。"></p>
+      <details>
+        <summary data-en="Solver checks and files" data-zh="数值复核与文件"></summary>
+        <p id="checks"></p>
+        <ul>
+          <li><a href="data/mask.csv" download data-en="Binary mask" data-zh="二值掩膜"></a></li>
+          <li><a href="data/history.csv" download data-en="Frame data" data-zh="迭代记录"></a></li>
+          <li><a href="data/edits.csv" download data-en="Pixel tests" data-zh="像素改动结果"></a></li>
+          <li><a href="data/checks.json" download data-en="Validation" data-zh="复核数据"></a></li>
+        </ul>
+      </details>
+      <a href="https://github.com/luyan3/etchback#reproduce-the-run" data-en="Reproduce the run in Python" data-zh="用 Python 复现计算"></a>
+    </div>
+  </section>
+</main>
+<noscript>Enable JavaScript to view the precomputed fields.</noscript>
+</body>
+</html>
