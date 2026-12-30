@@ -1,6 +1,6 @@
 # Etchback
 
-[Open the field atlas](https://luyan3.github.io/etchback/?lang=en) · [中文交互页面](https://luyan3.github.io/etchback/?lang=zh) · [中文指南](docs/zh-CN.md) · [Derivation](docs/method.md)
+[Open the field atlas](https://luyan3.github.io/etchback/?lang=en) · [中文交互页面](https://luyan3.github.io/etchback/?lang=zh) · [中文指南](docs/zh-CN.md) · [Derivation](docs/method.md) · [8 photonics labs · 硅光实验手册](https://luyan3.github.io/mzi-studio/labs/#etchback)
 
 A 1 × 2 splitter has just **1.024 µm** to turn one guide into two. Etchback starts from a straight-sided Y, runs a discrete adjoint optimization, then measures the resulting binary mask on two grids.
 
