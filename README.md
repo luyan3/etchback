@@ -96,7 +96,11 @@ uv run --no-project --python 3.12 --with tidy3d==2.13.0 python examples/tidy3d/c
 uv run --no-project --python 3.12 --with tidy3d==2.13.0 python examples/tidy3d/yee_probe.py data
 ```
 
-At 16 nm, nearest-neighbor and linear interpolation give the same thresholded mask and the same contrast-weighted removed area of 4,096 nm². The actual cell-center samples differ. With linear interpolation, 712 samples on the original mask and 744 after the edits have intermediate permittivity. Nearest-neighbor interpolation gives only the two input values. The [second script](examples/tidy3d/yee_probe.py) inspects interior interfaces at field component positions. These checks use a single auxiliary z cell and periodic boundaries. They test the array mapping only and provide no Tidy3D transmission results.
+At 16 nm, nearest-neighbor and linear interpolation give the same thresholded mask and the same contrast-weighted removed area of 4,096 nm². The actual cell-center samples differ. With linear interpolation, 712 samples on the original mask and 744 after the edits have intermediate permittivity. Nearest-neighbor interpolation gives only the two input values.
+
+The [second script](examples/tidy3d/yee_probe.py) compares each interior `Ex` interface with the midpoint of the two input y coordinates. On the 32 nm grid, 57 of 128 positions fell just above the midpoint in a local Tidy3D 2.13.0 run. Those same 57 picked the upper neighbor with `nearest`. The other 71 picked the lower one. The script reports the offsets so you can check the result on your machine.
+
+Both checks use one auxiliary z cell and periodic boundaries. They only sample permittivity locally. Whether the [solver handles those nominal ties the same way](https://github.com/flexcompute/tidy3d/discussions/3401#discussioncomment-20908300) is still open.
 
 ## Files to inspect
 
