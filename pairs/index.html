@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two good edits can make a worse splitter | Etchback</title>
+  <meta name="description" content="Try all 66 ways to combine 12 individually beneficial edits to a silicon photonic splitter. Compare 32 nm and 16 nm simulations at 1550 nm.">
+  <link rel="canonical" href="https://luyan3.github.io/etchback/pairs/">
+  <meta property="og:title" content="Two good edits can make a worse splitter">
+  <meta property="og:description" content="Twelve edits to a waveguide splitter each improve transmission. Click through the 66 pairs and see what happens when you combine them.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://luyan3.github.io/etchback/pairs/">
+  <meta property="og:image" content="https://luyan3.github.io/etchback/pairs/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="note.css">
+  <script defer src="note.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="../">Etchback</a>
+  <a href="../" data-zh="分束器仿真">Splitter simulation</a>
+  <a href="https://github.com/luyan3/etchback">GitHub</a>
+  <button id="lang">中文</button>
+</header>
+<main>
+  <h1 data-zh="单独改都能增透，一起改呢？">Two good edits can make a worse splitter</h1>
+  <p class="lead" data-zh="在这张硅光分束器版图上，挑出最能提高透射率的 12 处改动。每处单独改都有效。把它们两两组合，在 32 nm 网格上，66 组里有 27 组还不如原版。">Take the 12 edits that most improve transmission through this silicon photonic splitter. Each works on its own. In 27 of the 66 pairings on the 32 nm grid, the original design does better.</p>
+  <p id="notice" role="status">Loading simulation data…</p>
+  <section id="experiment" hidden>
+    <div class="panel">
+      <div class="options">
+        <label for="coarse" data-zh="计算网格">Grid spacing</label>
+        <button id="coarse" aria-pressed="true">32 nm</button>
+        <button id="fine" aria-pressed="false">16 nm</button>
+        <span id="counter"></span>
+      </div>
+      <div class="figure">
+        <div class="table">
+          <div id="matrix" role="group" aria-label="66 pairs"></div>
+          <div class="key">
+            <span data-zh="选一个组合">Pick a pair</span>
+            <span class="plus" data-zh="＋ 高于原版">+ Higher</span>
+            <span class="minus" data-zh="− 低于原版">− Lower</span>
+          </div>
+        </div>
+        <div class="mask">
+          <svg id="mask" viewBox="0 0 32 63" role="img" shape-rendering="crispEdges"></svg>
+          <p data-zh="移除橙色区域的芯层">Remove the orange cells</p>
+        </div>
+        <div class="result" aria-live="polite">
+          <h2 id="pair"></h2>
+          <p id="original"></p>
+          <div id="bars"></div>
+          <p class="units" data-zh="透射率变化，单位为百分点">Change in transmission, percentage points</p>
+          <p id="outcome"></p>
+        </div>
+      </div>
+    </div>
+    <div class="tools">
+      <button id="flip" data-zh="看网格加密后结果翻转的一组">Try a pair that changes sign on refinement</button>
+      <button id="copy" data-zh="复制当前组合链接">Copy link to this pair</button>
+    </div>
+  </section>
+  <article>
+    <h2 data-zh="同一张版图，为什么不能把两次增益相加？">Why doesn't adding the gains work?</h2>
+    <p data-zh="每项改动都从原版出发，移除一对上下对称的芯层方格，每格边长 32 nm。以 32 nm 网格上排名前两项为例，分别改动能让透射率提高 0.06400 和 0.06168 个百分点。一起改，透射率却从 97.18781% 降到 97.15002%。">Each edit removes two mirrored 32 nm squares of core material from the original mask. On the 32 nm grid the top two edits gain 0.06400 and 0.06168 percentage points separately. Together they take transmission from 97.18781% down to 97.15002%.</p>
+    <p data-zh="第一处改动会改变光场，第二处改动作用的光场也就跟着变了。把两次单改的增益相加，相当于假设两处互不影响。实际把四个方格一起移除、重新求解，66 组得到的增益都低于相加的预测。">The first edit changes the field that the second edit acts on. Adding two gains measured against the same starting mask assumes the edits act independently. Solving again with all four squares removed gives a smaller gain than that sum for every pair here.</p>
+    <p data-zh="把每个网格细分为四格，保持物理尺寸不变，仍用 32 nm 时的排名。第 1 和第 4 项组合从增加 0.01352 个百分点变为减少 0.01239 个百分点。对这么小的增益，连符号都可能依赖网格间距。">Keep the same physical cuts and rankings but split every cell into four. Pair 1 + 4 goes from a gain of 0.01352 percentage points to a loss of 0.01239. Even the sign of a small gain can depend on the grid.</p>
+    <p class="prompt"><a href="https://github.com/luyan3/etchback/issues/1" data-zh="做逆向设计时，你会怎样挑第二处改动？在 GitHub 讨论">How would you choose the second edit? Join the discussion on GitHub</a></p>
+    <details>
+      <summary data-zh="模型、数据与复算方法">Model, data and reproduction</summary>
+      <p data-zh="二维标量仿真，真空波长 1550 nm。透射率取前向偶对称输出模的功率占比。这里按 32 nm 网格上 1,024 个有限改动的实际收益排序。两种网格各自重算原版、12 个单项和 66 个组合。网页读取求解结果。结论限于这个模型和筛选出的改动，未做实物测试。">This 2D scalar simulation uses a vacuum wavelength of 1550 nm. Transmission is the fraction of incident power in the forward even output mode. Rank the 1,024 finite edits by their computed gains at 32 nm. On each grid, solve the original mask, the top 12 single edits and 66 pairs. This page reads those saved results. They apply to this selection and model. No fabricated device was measured.</p>
+      <p data-zh="在 Etchback 仓库根目录的 Python 3.10 或更高版本环境中运行以下命令。第二条命令会重新生成 data/pairs.csv。">In the Etchback repository root, use Python 3.10 or later. The second command regenerates data/pairs.csv.</p>
+      <pre>python -m pip install .
+python examples/pair_edits.py</pre>
+      <a href="../data/pairs.csv" download data-zh="下载 132 行数据">Download 132 rows</a> ·
+      <a href="https://github.com/luyan3/etchback/blob/main/examples/pair_edits.py" data-zh="查看 Python 脚本">Python script</a> ·
+      <a href="https://github.com/luyan3/etchback/blob/main/docs/method.md" data-zh="求解方法">Method</a>
+    </details>
+  </article>
+  <section id="more">
+    <h2 data-zh="再试一个片上光学实验">More experiments in integrated optics</h2>
+    <div id="experiments"></div>
+  </section>
+</main>
+</body>
+</html>

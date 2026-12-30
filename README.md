@@ -18,7 +18,9 @@ The readout below uses column 7 and rows 28 and 34, counting from zero. Removing
 
 ![Mirrored pixel test showing different signs for the gradient and finite material change](docs/probe-example.png)
 
-[Why do the two best pixel edits hurt transmission when combined?](https://github.com/luyan3/etchback/issues/1) · 两处改动叠加后，透射率为什么反而下降？
+[Compare all 66 pairs](https://luyan3.github.io/etchback/pairs/?lang=en) · [两处改动叠加后，透射率为什么反而下降？](https://luyan3.github.io/etchback/pairs/?lang=zh) · [Discuss the results](https://github.com/luyan3/etchback/issues/1)
+
+The 12 best individual edits on the 32 nm grid each improve transmission on both grids. Combine them two at a time and 27 of 66 pairs fall below the original on the 32 nm grid, rising to 43 on the 16 nm grid. These counts are specific to the selected edits and this 1,550 nm model. After installation, run `python examples/pair_edits.py` to regenerate [pairs.csv](data/pairs.csv) by solving the original, singles and pairs on both grids.
 
 ## Reproduce the run
 

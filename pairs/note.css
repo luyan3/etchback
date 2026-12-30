@@ -1,0 +1,103 @@
+:root {
+  --bg:#f9faf8; --ink:#133844; --soft:#45656b; --blue:#15677d;
+  --rust:#ab3e20; --paper:#ebf1f1;
+  color:var(--ink); background:var(--bg);
+  font:17px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box}
+body {width:min(1130px,92%);margin:0 auto 100px}
+a,button {color:inherit;text-underline-offset:.2em;cursor:pointer}
+a:hover,button:hover {color:var(--rust)}
+button {font:inherit;border:0;background:none;padding:0}
+:focus-visible {outline:3px solid #8e4cba;outline-offset:3px}
+header,.options,.tools,.key {display:flex;align-items:center;gap:1.3rem}
+header {padding:1.25rem 0;font-size:.9rem}
+.brand {font:650 1.6rem Bahnschrift,"Segoe UI",sans-serif;letter-spacing:-.045em;margin-right:auto;text-decoration:none}
+h1,h2 {line-height:1.1;text-wrap:balance;letter-spacing:-.028em}
+h1 {font-size:clamp(2rem,4.3vw,3.35rem);margin:1.8rem 0 .85rem;font-weight:630}
+h2 {font-size:1.55rem;margin:0 0 .75em}
+.lead {max-width:76ch;font-size:1.16rem;line-height:1.55;margin:0 0 1.75rem}
+.panel {background:var(--paper);padding:1.35rem clamp(14px,2.45vw,32px) 1.5rem}
+.options {gap:0;line-height:2.15;font-size:.95rem}
+.options label {margin-right:1em}
+.options button {padding:0 .88em;background:white;color:var(--ink)}
+.options button[aria-pressed=true] {background:var(--ink);color:white}
+.options button[aria-pressed=false]:hover {background:#d3e3e9}
+#counter {margin-left:auto;font-weight:600}
+.figure {margin-top:1.2rem;display:grid;align-items:center;grid-template-columns:1fr .63fr 1.1fr;gap:4%}
+.table {position:relative}
+#matrix {display:grid;grid-template-columns:repeat(12,1fr);gap:2px;aspect-ratio:1}
+#matrix span,#matrix button {display:grid;place-items:center;font:500 .81rem/1 "Segoe UI",sans-serif}
+#matrix button {font-weight:700;border-radius:2px;color:var(--ink)}
+#matrix button:hover,#matrix button:focus-visible,#matrix button[aria-pressed=true] {outline:2px solid var(--ink);outline-offset:0;z-index:1}
+#matrix button[aria-pressed=true] {box-shadow:inset 0 0 0 2px white}
+.key {position:absolute;left:13%;bottom:5%;display:grid;gap:4px;line-height:1.25;font-size:.86rem;font-weight:600;pointer-events:none}
+.key span:first-child {margin-bottom:.45rem;font-size:1.08rem}
+.plus {color:var(--blue)}
+.minus {color:var(--rust)}
+.mask {text-align:center;line-height:1.35}
+#mask {display:block;width:82%;margin:auto;background:#dce6e6}
+.mask p,.units,#original {font-size:.85rem;color:var(--soft);margin:.8em 0 0}
+.result h2 {margin:0}
+#bars {margin:1.2rem 0 .4rem}
+.stat {display:flex;justify-content:space-between;align-items:baseline;font-size:.94rem}
+.stat b {font-size:1.03rem}
+.scale {position:relative;height:9px;background:#d5e1e1;margin:.35em 0 .75em}
+.scale:after {position:absolute;content:"";left:50%;width:1px;height:17px;top:-4px;background:var(--ink)}
+.scale i {display:block;position:absolute;height:100%;background:currentColor}
+#outcome {margin:1.25em 0 0;font-weight:600}
+.tools {justify-content:space-between;color:var(--blue);font-size:.92rem;margin:1rem 0}
+.tools button {text-decoration:underline;text-align:left}
+article {max-width:70ch;margin:4.5rem auto;line-height:1.76}
+article p {margin:.9rem 0}
+.prompt {font-weight:600;color:var(--blue)}
+details {margin-top:2rem}
+summary {font-weight:600;cursor:pointer}
+pre {overflow:auto;background:var(--paper);padding:.85rem;font-size:.88rem}
+#more {max-width:930px;margin:auto}
+#experiments p {display:grid;grid-template-columns:9rem 1fr min-content;gap:1rem;align-items:baseline;margin:.7rem 0}
+#experiments a:first-child {font-weight:600}
+#experiments a:last-child {color:var(--blue);font-size:.9rem}
+:lang(zh) h1 {letter-spacing:.01em}
+:lang(zh) .lead {max-width:43em}
+@media (max-width:1000px) {
+  .figure {grid-template-columns:1.12fr .72fr 1fr;gap:2.5%}
+  :root {font-size:16px}
+}
+@media (max-width:850px) {
+  .figure {grid-template-columns:1fr .68fr;gap:26px}
+  .result {grid-column:1/-1}
+  #mask {max-width:178px}
+  .panel {padding:20px}
+  .stat {font-size:1rem}
+  .result h2 {display:inline-block;margin-right:.8em}
+  #original {display:inline}
+  #counter {font-size:.88rem}
+  .lead {font-size:1.05rem}
+}
+@media (max-width:620px) {
+  body {width:91%}
+  header {gap:.85rem;font-size:.83rem}
+  header a:nth-child(2) {display:none}
+  h1 {margin-top:.7em;line-height:1.19}
+  :lang(zh) h1 {text-wrap:initial;font-size:clamp(1.6rem,7.5vw,2.4rem);max-width:8.8em}
+  .panel {padding:14px;margin:0 -2vw}
+  .options {flex-wrap:wrap}
+  #counter {width:100%;margin:.55em 0 0}
+  .figure {grid-template-columns:1fr 30%;gap:18px 10px;margin-top:.6rem}
+  .table {grid-column:1/-1;max-width:360px;width:100%;justify-self:center}
+  .mask {grid-row:2;grid-column:2}
+  .result {grid-column:1;grid-row:2}
+  .mask p {font-size:.76rem}
+  #mask {width:100%}
+  #original {display:block;margin:.3em 0 0}
+  #bars {margin-top:1em}
+  .stat {font-size:.88rem}
+  #outcome {font-size:.95rem}
+  .tools {align-items:flex-start;gap:2em;line-height:1.65}
+  .tools button:last-child {text-align:right;flex-shrink:0;max-width:37%}
+  article {margin:3rem auto}
+  #experiments p {grid-template-columns:1fr auto;gap:.25em;margin:1.3rem 0}
+  #experiments span {grid-area:2/1/3/3}
+}
