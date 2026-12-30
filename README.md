@@ -87,6 +87,17 @@ After 24 carrier periods, the script demodulates three consecutive 16-period win
 
 At 160 steps per cycle the largest absolute transmission difference between solvers is 2.77 × 10⁻⁵. The time update, absorbers and outer boundaries differ. This checks the shared two-dimensional discretization at one wavelength. It does not establish spatial convergence or predict fabricated performance.
 
+## Check mask interpolation in Tidy3D
+
+The [local grid check](examples/tidy3d/check_mask.py) samples the original 32 nm mask and [edits 1 + 4](https://luyan3.github.io/etchback/pairs/?grid=16&pair=1-4) with a Tidy3D `CustomMedium`. Run these optional examples from the repository root. They query permittivity locally without submitting a simulation.
+
+```sh
+uv run --no-project --python 3.12 --with tidy3d==2.13.0 python examples/tidy3d/check_mask.py data
+uv run --no-project --python 3.12 --with tidy3d==2.13.0 python examples/tidy3d/yee_probe.py data
+```
+
+At 16 nm, nearest-neighbor and linear interpolation give the same thresholded mask and the same contrast-weighted removed area of 4,096 nm². The actual cell-center samples differ. With linear interpolation, 712 samples on the original mask and 744 after the edits have intermediate permittivity. Nearest-neighbor interpolation gives only the two input values. The [second script](examples/tidy3d/yee_probe.py) inspects interior interfaces at field component positions. These checks use a single auxiliary z cell and periodic boundaries. They test the array mapping only and provide no Tidy3D transmission results.
+
 ## Files to inspect
 
 | File | What it contains |
