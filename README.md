@@ -102,6 +102,10 @@ The [second script](examples/tidy3d/yee_probe.py) compares each interior `Ex` in
 
 Both checks use one auxiliary z cell and periodic boundaries. They only sample permittivity locally. Whether the [solver handles those nominal ties the same way](https://github.com/flexcompute/tidy3d/discussions/3401#discussioncomment-20908300) is still open.
 
+## Filter the design edges with Meep
+
+The [filter example](examples/meep) compares extending the edge samples with adding fixed waveguide leads. Both give the same projected Y at the starting point. Perturb a free input-edge weight and the derivative of the projected sum differs by a factor of 2.17. This check uses the Python filter module alone.
+
 ## Files to inspect
 
 | File | What it contains |
