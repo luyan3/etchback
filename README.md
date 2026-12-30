@@ -18,6 +18,8 @@ The readout below uses column 7 and rows 28 and 34, counting from zero. Removing
 
 ![Mirrored pixel test showing different signs for the gradient and finite material change](docs/probe-example.png)
 
+[Why do the two best pixel edits hurt transmission when combined?](https://github.com/luyan3/etchback/issues/1) · 两处改动叠加后，透射率为什么反而下降？
+
 ## Reproduce the run
 
 From the repository root in a Python 3.10+ environment, run
