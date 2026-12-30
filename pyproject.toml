@@ -1,10 +1,12 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "etchback"
 version = "0.1.0"
+license = "MIT"
+license-files = ["LICENSE"]
 description = "Adjoint inverse design of a symmetric photonic splitter with a replayable field atlas"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "scipy>=1.11", "threadpoolctl>=3.1"]

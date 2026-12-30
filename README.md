@@ -100,3 +100,7 @@ At 160 steps per cycle the largest absolute transmission difference between solv
 | `fields.npz` | Optional local archive containing full-precision `field`, `density` and `gradient` by frame, plus the final pre-threshold `filtered` array |
 
 The [method note](docs/method.md) derives the mode normalization, discrete adjoint and finite pixel updates. The [tests](tests/test_physics.py) exercise the adjoint in both propagation directions and through the mirror, filter and projection.
+
+## License
+
+[MIT](LICENSE) © 2026 luyan3.
